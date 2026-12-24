@@ -1,0 +1,1617 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Python 数据清洗实践记录 | 劳动教育课程博客</title><meta name="author" content="陈雨洁"><meta name="copyright" content="陈雨洁"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="九万多行的上海餐厅数据，从检查问题、去重、补缺到清理坐标，最后留下 64029 行。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 数据清洗实践记录">
+<meta property="og:url" content="https://cyj-lv.github.io/2026/12/23/python-data-cleaning/index.html">
+<meta property="og:site_name" content="劳动教育课程博客">
+<meta property="og:description" content="九万多行的上海餐厅数据，从检查问题、去重、补缺到清理坐标，最后留下 64029 行。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://cyj-lv.github.io/img/banner.jpg">
+<meta property="article:published_time" content="2026-12-23T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-24T14:37:51.536Z">
+<meta property="article:author" content="陈雨洁">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="劳动教育">
+<meta property="article:tag" content="数据清洗">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://cyj-lv.github.io/img/banner.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Python 数据清洗实践记录",
+  "url": "https://cyj-lv.github.io/2026/12/23/python-data-cleaning/",
+  "image": "https://cyj-lv.github.io/img/banner.jpg",
+  "datePublished": "2026-12-23T13:00:00.000Z",
+  "dateModified": "2026-12-24T14:37:51.536Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "陈雨洁",
+      "url": "https://cyj-lv.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://cyj-lv.github.io/2026/12/23/python-data-cleaning/index.html"><link rel="preconnect" href="//unpkg.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://unpkg.com/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Python 数据清洗实践记录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><style>.post-content p{text-indent:2em;line-height:1.9;} .post-content table{font-size:12px;margin:12px 0;} .post-content table th,.post-content table td{padding:3px 6px;text-align:center;} .post-content h2{font-size:20px;margin-top:26px;}</style><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">6</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/banner.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">劳动教育课程博客</span></a><a class="nav-page-title" href="/"><span class="site-name">Python 数据清洗实践记录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Python 数据清洗实践记录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-23T13:00:00.000Z" title="发表于 2026-12-23 21:00:00">2026-12-23</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-24T14:37:51.536Z" title="更新于 2026-12-24 22:37:51">2026-12-24</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%95%B0%E6%8D%AE%E5%AE%9E%E8%B7%B5/">数据实践</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="一、清洗对象"><a href="#一、清洗对象" class="headerlink" title="一、清洗对象"></a>一、清洗对象</h2><p>原始文件是上海餐饮数据.csv，一共 <strong>96398 行、12 列</strong>。字段有类别、行政区、点评数、口味、环境、服务、人均消费、城市、经纬度，最后两列干脆没有名字，一栏空着。原始的类别缺了 140 条，行政区缺了 143 条。</p>
+<h2 id="二、清洗步骤与结果"><a href="#二、清洗步骤与结果" class="headerlink" title="二、清洗步骤与结果"></a>二、清洗步骤与结果</h2><table>
+<thead>
+<tr>
+<th align="left">步骤</th>
+<th align="left">处理内容</th>
+<th align="right">处理前</th>
+<th align="right">处理后</th>
+<th align="right">剔除</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">第一步</td>
+<td align="left">先看清楚多少行多少列、哪几列缺值</td>
+<td align="right">—</td>
+<td align="right">96398</td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td align="left">第二步</td>
+<td align="left">删掉两个全空列和全是”上海市”的城市列，行政区名去掉空格</td>
+<td align="right">96398</td>
+<td align="right">96398</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="left">第三步</td>
+<td align="left">先删掉所有字段一模一样的重复行</td>
+<td align="right">96398</td>
+<td align="right">77684</td>
+<td align="right">18714</td>
+</tr>
+<tr>
+<td align="left">第四步</td>
+<td align="left">按”类别+行政区+经纬度”再认一遍，同一家店只留信息最全的一条</td>
+<td align="right">77684</td>
+<td align="right">64153</td>
+<td align="right">13531</td>
+</tr>
+<tr>
+<td align="left">第五步</td>
+<td align="left">删掉类别或行政区空着的记录</td>
+<td align="right">64153</td>
+<td align="right">64038</td>
+<td align="right">115</td>
+</tr>
+<tr>
+<td align="left">第六步</td>
+<td align="left">把口味、环境、服务里的 0 当成”没评过”，用中位数补上</td>
+<td align="right">64038</td>
+<td align="right">64038</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="left">第七步</td>
+<td align="left">剔掉跑到上海外面的坐标</td>
+<td align="right">64038</td>
+<td align="right">64029</td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td align="left">第八步</td>
+<td align="left">导出成表格，把每一段的数字对一遍</td>
+<td align="right">64029</td>
+<td align="right">64029</td>
+<td align="right">—</td>
+</tr>
+</tbody></table>
+<p>有几个数字我当时挺意外：</p>
+<ul>
+<li>完全重复的记录有 <strong>18714 行</strong>，占了将近两成。抓取时大概是同一批数据被翻页重复抓了几遍。</li>
+<li>按业务主键去重又剔掉 <strong>13531 行</strong>，说明同一个餐厅在不同时间被抓到过多次，只是个别字段不同。</li>
+<li>评分字段里 <strong>12819 条</strong>记录的 0 值，不是真的打了 0 分，而是”没人评过”。直接把 0 当分数算，会让整列均值严重偏低。置为缺失后，口味、环境、服务的中位数分别是 <strong>7.30、7.20、7.30</strong>，用它填充比填 0 合理得多。</li>
+<li>经纬度越界的只有 <strong>9 条</strong>，但如果不处理，地图上会出现几个离上海几百公里的点，画出来的分布图直接失真。</li>
+</ul>
+<p>最终保留 <strong>64029 行、9 个字段</strong>，从 96398 行到 64029 行，一共剔除了 32369 行。</p>
+<h2 id="三、手工处理和用工具处理的区别"><a href="#三、手工处理和用工具处理的区别" class="headerlink" title="三、手工处理和用工具处理的区别"></a>三、手工处理和用工具处理的区别</h2><table>
+<thead>
+<tr>
+<th align="left">对比项</th>
+<th align="left">一条条手工处理</th>
+<th align="left">用工具批量处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">重复值处理</td>
+<td align="left">筛选、肉眼比对，9 万多行几乎做不完</td>
+<td align="left">定好规则，一次去掉所有完全重复的行</td>
+</tr>
+<tr>
+<td align="left">业务去重</td>
+<td align="left">需要建辅助列、排序、逐个判断，极易误删</td>
+<td align="left">按”类别+行政区+坐标”定规则，自动留下信息最全的那条</td>
+</tr>
+<tr>
+<td align="left">伪缺失填充</td>
+<td align="left">要先把 0 一条条挑出来，再手算中位数</td>
+<td align="left">把 0 统一当作”没评过”，一次填上中位数</td>
+</tr>
+<tr>
+<td align="left">耗时</td>
+<td align="left">按经验估计要几小时，甚至做不完</td>
+<td align="left">几分钟跑完</td>
+</tr>
+<tr>
+<td align="left">可重复性</td>
+<td align="left">换一份数据要全部重做，且每次结果可能不一样</td>
+<td align="left">换份数据按同样规则再来一遍，结果一致</td>
+</tr>
+<tr>
+<td align="left">出错风险</td>
+<td align="left">漏删、误删很难发现</td>
+<td align="left">每一步都记下还剩多少行，变化能核对</td>
+</tr>
+</tbody></table>
+<p>手工处理最难受的地方不是累，是干完之后心里没底：不知道哪一列漏看了，删掉的那几行到底是误会还是真重复，九万多行越往下翻越糊。用工具做就好在每一步都能看到还剩多少行，96398 变 77684，77684 变 64153，数字对不上就是哪一步的规矩想岔了，回头改那一步就行。</p>
+<h2 id="四、个人思考"><a href="#四、个人思考" class="headerlink" title="四、个人思考"></a>四、个人思考</h2><p>一开始我以为清洗就是”把脏数据删掉”，跑起来才发现，难的是先想清楚什么算脏。</p>
+<p>“城市全是上海市”这种常量列，删掉没争议。但”人均消费为 0”要不要动？可能是免费店，也可能是没填。我最后没管它，因为这次的任务里没要求处理。评分里的 0 我按缺失处理了，理由是评分全 0 的记录点评数基本上也很少，看着不像真打了 0 分，更像是没人评过、系统默认填了 0。</p>
+<p>这些规矩没人能替我定，工具只会照着做。定错了它也照做不误，几万行一起错，比手工错得还快。</p>
+<p>做完回头看，这次最有用的经验其实很土：每做一步就记一下还剩多少行。数字不对，说明这一步有毛病；数字和预想差得多，说明规矩想漏了。</p>
+<h2 id="五、清洗前后数据样例（各前-50-行）"><a href="#五、清洗前后数据样例（各前-50-行）" class="headerlink" title="五、清洗前后数据样例（各前 50 行）"></a>五、清洗前后数据样例（各前 50 行）</h2><h3 id="清洗前（原始数据前-50-行）"><a href="#清洗前（原始数据前-50-行）" class="headerlink" title="清洗前（原始数据前 50 行）"></a>清洗前（原始数据前 50 行）</h3><p>注意末尾两列没有列名、全是空的，行政区前面带着空格，城市全是”上海市”。</p>
+<table>
+<thead>
+<tr>
+<th align="center">类别</th>
+<th align="center">行政区</th>
+<th align="center">点评数</th>
+<th align="center">口味</th>
+<th align="center">环境</th>
+<th align="center">服务</th>
+<th align="center">人均消费</th>
+<th align="center">城市</th>
+<th align="center">经度</th>
+<th align="center">纬度</th>
+<th align="center">空列1</th>
+<th align="center">空列2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">176</td>
+<td align="center">8.0</td>
+<td align="center">8.6</td>
+<td align="center">7.9</td>
+<td align="center">124</td>
+<td align="center">上海市</td>
+<td align="center">121.9678597</td>
+<td align="center">30.88447665</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">闵行区</td>
+<td align="center">2</td>
+<td align="center">6.1</td>
+<td align="center">6.5</td>
+<td align="center">6.3</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9677809</td>
+<td align="center">30.88381825</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">141</td>
+<td align="center">6.7</td>
+<td align="center">7.2</td>
+<td align="center">6.6</td>
+<td align="center">141</td>
+<td align="center">上海市</td>
+<td align="center">121.933142</td>
+<td align="center">30.89322409</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">76</td>
+<td align="center">7.2</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">148</td>
+<td align="center">上海市</td>
+<td align="center">121.9260623</td>
+<td align="center">30.89986826</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">600</td>
+<td align="center">7.2</td>
+<td align="center">7.6</td>
+<td align="center">7.0</td>
+<td align="center">143</td>
+<td align="center">上海市</td>
+<td align="center">121.9258774</td>
+<td align="center">30.90109977</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">本菜</td>
+<td align="center">嘉定区</td>
+<td align="center">69</td>
+<td align="center">8.2</td>
+<td align="center">8.9</td>
+<td align="center">8.4</td>
+<td align="center">66</td>
+<td align="center">上海市</td>
+<td align="center">121.925866</td>
+<td align="center">30.90638367</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">本菜</td>
+<td align="center">嘉定区</td>
+<td align="center">69</td>
+<td align="center">8.2</td>
+<td align="center">8.9</td>
+<td align="center">8.4</td>
+<td align="center">66</td>
+<td align="center">上海市</td>
+<td align="center">121.925866</td>
+<td align="center">30.90638367</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">21</td>
+<td align="center">7.0</td>
+<td align="center">7.0</td>
+<td align="center">6.9</td>
+<td align="center">146</td>
+<td align="center">上海市</td>
+<td align="center">121.9235668</td>
+<td align="center">30.90046394</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">46</td>
+<td align="center">6.1</td>
+<td align="center">6.2</td>
+<td align="center">6.0</td>
+<td align="center">77</td>
+<td align="center">上海市</td>
+<td align="center">121.9226238</td>
+<td align="center">30.89948559</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9225918</td>
+<td align="center">30.89900991</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">54</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">7.0</td>
+<td align="center">50</td>
+<td align="center">上海市</td>
+<td align="center">121.9225027</td>
+<td align="center">30.90187732</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">50</td>
+<td align="center">6.8</td>
+<td align="center">7.0</td>
+<td align="center">6.9</td>
+<td align="center">31</td>
+<td align="center">上海市</td>
+<td align="center">121.9220313</td>
+<td align="center">30.89896156</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">1321</td>
+<td align="center">8.5</td>
+<td align="center">8.3</td>
+<td align="center">7.8</td>
+<td align="center">70</td>
+<td align="center">上海市</td>
+<td align="center">121.9218625</td>
+<td align="center">30.89883681</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">1321</td>
+<td align="center">8.5</td>
+<td align="center">8.3</td>
+<td align="center">7.8</td>
+<td align="center">70</td>
+<td align="center">上海市</td>
+<td align="center">121.9218625</td>
+<td align="center">30.89883681</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">636</td>
+<td align="center">7.6</td>
+<td align="center">9.1</td>
+<td align="center">8.0</td>
+<td align="center">68</td>
+<td align="center">上海市</td>
+<td align="center">121.921295</td>
+<td align="center">30.89840868</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">636</td>
+<td align="center">7.6</td>
+<td align="center">9.1</td>
+<td align="center">8.0</td>
+<td align="center">68</td>
+<td align="center">上海市</td>
+<td align="center">121.921295</td>
+<td align="center">30.89840868</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.921241</td>
+<td align="center">30.89865659</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">1421</td>
+<td align="center">7.4</td>
+<td align="center">7.7</td>
+<td align="center">7.5</td>
+<td align="center">108</td>
+<td align="center">上海市</td>
+<td align="center">121.9211199</td>
+<td align="center">30.90117024</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">料理</td>
+<td align="center">浦东新区</td>
+<td align="center">251</td>
+<td align="center">7.7</td>
+<td align="center">7.4</td>
+<td align="center">7.8</td>
+<td align="center">83</td>
+<td align="center">上海市</td>
+<td align="center">121.9209531</td>
+<td align="center">30.90110145</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">336</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.3</td>
+<td align="center">121</td>
+<td align="center">上海市</td>
+<td align="center">121.9207952</td>
+<td align="center">30.90122055</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">疆菜</td>
+<td align="center">浦东新区</td>
+<td align="center">1</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9206714</td>
+<td align="center">30.90034319</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">北菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9205592</td>
+<td align="center">30.90399516</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">北菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9205592</td>
+<td align="center">30.90399516</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">302</td>
+<td align="center">7.2</td>
+<td align="center">7.0</td>
+<td align="center">6.8</td>
+<td align="center">75</td>
+<td align="center">上海市</td>
+<td align="center">121.9204545</td>
+<td align="center">30.90105999</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">1</td>
+<td align="center">7.2</td>
+<td align="center">6.8</td>
+<td align="center">6.8</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9204545</td>
+<td align="center">30.90086311</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">10</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.6</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9204375</td>
+<td align="center">30.90050434</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">243</td>
+<td align="center">7.9</td>
+<td align="center">7.5</td>
+<td align="center">7.3</td>
+<td align="center">64</td>
+<td align="center">上海市</td>
+<td align="center">121.9203087</td>
+<td align="center">30.89958501</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">啡厅</td>
+<td align="center">浦东新区</td>
+<td align="center">121</td>
+<td align="center">6.6</td>
+<td align="center">6.9</td>
+<td align="center">6.6</td>
+<td align="center">55</td>
+<td align="center">上海市</td>
+<td align="center">121.9202718</td>
+<td align="center">30.89926423</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">41</td>
+<td align="center">6.5</td>
+<td align="center">6.5</td>
+<td align="center">6.5</td>
+<td align="center">28</td>
+<td align="center">上海市</td>
+<td align="center">121.9202159</td>
+<td align="center">30.89828986</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">料理</td>
+<td align="center">浦东新区</td>
+<td align="center">62</td>
+<td align="center">7.7</td>
+<td align="center">7.7</td>
+<td align="center">7.7</td>
+<td align="center">92</td>
+<td align="center">上海市</td>
+<td align="center">121.9202128</td>
+<td align="center">30.89952614</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">115</td>
+<td align="center">6.2</td>
+<td align="center">6.3</td>
+<td align="center">6.4</td>
+<td align="center">77</td>
+<td align="center">上海市</td>
+<td align="center">121.9202088</td>
+<td align="center">30.89910439</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">火锅</td>
+<td align="center">浦东新区</td>
+<td align="center">259</td>
+<td align="center">6.8</td>
+<td align="center">6.9</td>
+<td align="center">6.8</td>
+<td align="center">92</td>
+<td align="center">上海市</td>
+<td align="center">121.9201878</td>
+<td align="center">30.89908143</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">湘菜</td>
+<td align="center">浦东新区</td>
+<td align="center">606</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">64</td>
+<td align="center">上海市</td>
+<td align="center">121.920108</td>
+<td align="center">30.89787322</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">335</td>
+<td align="center">6.9</td>
+<td align="center">7.2</td>
+<td align="center">7.1</td>
+<td align="center">78</td>
+<td align="center">上海市</td>
+<td align="center">121.9197896</td>
+<td align="center">30.9052402</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">啡厅</td>
+<td align="center">浦东新区</td>
+<td align="center">13</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9178506</td>
+<td align="center">30.88596736</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">本菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9176016</td>
+<td align="center">30.88743572</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">7.4</td>
+<td align="center">7.2</td>
+<td align="center">7.4</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9170283</td>
+<td align="center">30.88354151</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">43</td>
+<td align="center">7.3</td>
+<td align="center">7.3</td>
+<td align="center">7.4</td>
+<td align="center">95</td>
+<td align="center">上海市</td>
+<td align="center">121.9166172</td>
+<td align="center">30.88732165</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9166053</td>
+<td align="center">30.88634623</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">9</td>
+<td align="center">7.4</td>
+<td align="center">7.6</td>
+<td align="center">7.6</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9165933</td>
+<td align="center">30.88731568</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">6</td>
+<td align="center">7.7</td>
+<td align="center">7.4</td>
+<td align="center">7.7</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9161286</td>
+<td align="center">30.88655751</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">疆菜</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">6.0</td>
+<td align="center">6.0</td>
+<td align="center">6.0</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9161286</td>
+<td align="center">30.88655751</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">19</td>
+<td align="center">7.0</td>
+<td align="center">6.9</td>
+<td align="center">7.0</td>
+<td align="center">52</td>
+<td align="center">上海市</td>
+<td align="center">121.9158999</td>
+<td align="center">30.88454487</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">川菜</td>
+<td align="center">浦东新区</td>
+<td align="center">8</td>
+<td align="center">7.2</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">火锅</td>
+<td align="center">浦东新区</td>
+<td align="center">483</td>
+<td align="center">8.4</td>
+<td align="center">8.3</td>
+<td align="center">8.4</td>
+<td align="center">94</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">火锅</td>
+<td align="center">浦东新区</td>
+<td align="center">9</td>
+<td align="center">7.4</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">助餐</td>
+<td align="center">浦东新区</td>
+<td align="center">60</td>
+<td align="center">7.0</td>
+<td align="center">7.7</td>
+<td align="center">7.6</td>
+<td align="center">282</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0.0</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">13</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">0</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center">啡厅</td>
+<td align="center">浦东新区</td>
+<td align="center">166</td>
+<td align="center">7.0</td>
+<td align="center">7.6</td>
+<td align="center">6.9</td>
+<td align="center">81</td>
+<td align="center">上海市</td>
+<td align="center">121.9158867</td>
+<td align="center">30.88721432</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+</tbody></table>
+<h3 id="清洗后（前-50-行）"><a href="#清洗后（前-50-行）" class="headerlink" title="清洗后（前 50 行）"></a>清洗后（前 50 行）</h3><p>空列和常量列已删除，行政区首尾空格已去除，评分 0 值已用中位数填充，坐标为上海范围内的有效值。</p>
+<table>
+<thead>
+<tr>
+<th align="center">类别</th>
+<th align="center">行政区</th>
+<th align="center">点评数</th>
+<th align="center">口味</th>
+<th align="center">环境</th>
+<th align="center">服务</th>
+<th align="center">人均消费</th>
+<th align="center">经度</th>
+<th align="center">纬度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">176</td>
+<td align="center">8.0</td>
+<td align="center">8.6</td>
+<td align="center">7.9</td>
+<td align="center">124</td>
+<td align="center">121.9678597</td>
+<td align="center">30.8844766</td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">闵行区</td>
+<td align="center">2</td>
+<td align="center">6.1</td>
+<td align="center">6.5</td>
+<td align="center">6.3</td>
+<td align="center">0</td>
+<td align="center">121.9677809</td>
+<td align="center">30.8838182</td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">141</td>
+<td align="center">6.7</td>
+<td align="center">7.2</td>
+<td align="center">6.6</td>
+<td align="center">141</td>
+<td align="center">121.933142</td>
+<td align="center">30.8932241</td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">76</td>
+<td align="center">7.2</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">148</td>
+<td align="center">121.9260623</td>
+<td align="center">30.8998683</td>
+</tr>
+<tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">600</td>
+<td align="center">7.2</td>
+<td align="center">7.6</td>
+<td align="center">7.0</td>
+<td align="center">143</td>
+<td align="center">121.9258774</td>
+<td align="center">30.9010998</td>
+</tr>
+<tr>
+<td align="center">本菜</td>
+<td align="center">嘉定区</td>
+<td align="center">69</td>
+<td align="center">8.2</td>
+<td align="center">8.9</td>
+<td align="center">8.4</td>
+<td align="center">66</td>
+<td align="center">121.925866</td>
+<td align="center">30.9063837</td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">21</td>
+<td align="center">7.0</td>
+<td align="center">7.0</td>
+<td align="center">6.9</td>
+<td align="center">146</td>
+<td align="center">121.9235668</td>
+<td align="center">30.9004639</td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">46</td>
+<td align="center">6.1</td>
+<td align="center">6.2</td>
+<td align="center">6.0</td>
+<td align="center">77</td>
+<td align="center">121.9226238</td>
+<td align="center">30.8994856</td>
+</tr>
+<tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">0</td>
+<td align="center">121.9225918</td>
+<td align="center">30.8990099</td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">54</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">7.0</td>
+<td align="center">50</td>
+<td align="center">121.9225027</td>
+<td align="center">30.9018773</td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">50</td>
+<td align="center">6.8</td>
+<td align="center">7.0</td>
+<td align="center">6.9</td>
+<td align="center">31</td>
+<td align="center">121.9220313</td>
+<td align="center">30.8989616</td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">1321</td>
+<td align="center">8.5</td>
+<td align="center">8.3</td>
+<td align="center">7.8</td>
+<td align="center">70</td>
+<td align="center">121.9218625</td>
+<td align="center">30.8988368</td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">636</td>
+<td align="center">7.6</td>
+<td align="center">9.1</td>
+<td align="center">8.0</td>
+<td align="center">68</td>
+<td align="center">121.921295</td>
+<td align="center">30.8984087</td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">7.1</td>
+<td align="center">0</td>
+<td align="center">121.921241</td>
+<td align="center">30.8986566</td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">1421</td>
+<td align="center">7.4</td>
+<td align="center">7.7</td>
+<td align="center">7.5</td>
+<td align="center">108</td>
+<td align="center">121.9211199</td>
+<td align="center">30.9011702</td>
+</tr>
+<tr>
+<td align="center">料理</td>
+<td align="center">浦东新区</td>
+<td align="center">251</td>
+<td align="center">7.7</td>
+<td align="center">7.4</td>
+<td align="center">7.8</td>
+<td align="center">83</td>
+<td align="center">121.9209531</td>
+<td align="center">30.9011014</td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">336</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.3</td>
+<td align="center">121</td>
+<td align="center">121.9207952</td>
+<td align="center">30.9012206</td>
+</tr>
+<tr>
+<td align="center">疆菜</td>
+<td align="center">浦东新区</td>
+<td align="center">1</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">6.9</td>
+<td align="center">0</td>
+<td align="center">121.9206714</td>
+<td align="center">30.9003432</td>
+</tr>
+<tr>
+<td align="center">北菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">121.9205592</td>
+<td align="center">30.9039952</td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">302</td>
+<td align="center">7.2</td>
+<td align="center">7.0</td>
+<td align="center">6.8</td>
+<td align="center">75</td>
+<td align="center">121.9204545</td>
+<td align="center">30.90106</td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">1</td>
+<td align="center">7.2</td>
+<td align="center">6.8</td>
+<td align="center">6.8</td>
+<td align="center">0</td>
+<td align="center">121.9204545</td>
+<td align="center">30.9008631</td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">10</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.6</td>
+<td align="center">0</td>
+<td align="center">121.9204375</td>
+<td align="center">30.9005043</td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">243</td>
+<td align="center">7.9</td>
+<td align="center">7.5</td>
+<td align="center">7.3</td>
+<td align="center">64</td>
+<td align="center">121.9203087</td>
+<td align="center">30.899585</td>
+</tr>
+<tr>
+<td align="center">啡厅</td>
+<td align="center">浦东新区</td>
+<td align="center">121</td>
+<td align="center">6.6</td>
+<td align="center">6.9</td>
+<td align="center">6.6</td>
+<td align="center">55</td>
+<td align="center">121.9202718</td>
+<td align="center">30.8992642</td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">41</td>
+<td align="center">6.5</td>
+<td align="center">6.5</td>
+<td align="center">6.5</td>
+<td align="center">28</td>
+<td align="center">121.9202159</td>
+<td align="center">30.8982899</td>
+</tr>
+<tr>
+<td align="center">料理</td>
+<td align="center">浦东新区</td>
+<td align="center">62</td>
+<td align="center">7.7</td>
+<td align="center">7.7</td>
+<td align="center">7.7</td>
+<td align="center">92</td>
+<td align="center">121.9202128</td>
+<td align="center">30.8995261</td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">115</td>
+<td align="center">6.2</td>
+<td align="center">6.3</td>
+<td align="center">6.4</td>
+<td align="center">77</td>
+<td align="center">121.9202088</td>
+<td align="center">30.8991044</td>
+</tr>
+<tr>
+<td align="center">火锅</td>
+<td align="center">浦东新区</td>
+<td align="center">259</td>
+<td align="center">6.8</td>
+<td align="center">6.9</td>
+<td align="center">6.8</td>
+<td align="center">92</td>
+<td align="center">121.9201878</td>
+<td align="center">30.8990814</td>
+</tr>
+<tr>
+<td align="center">湘菜</td>
+<td align="center">浦东新区</td>
+<td align="center">606</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">64</td>
+<td align="center">121.920108</td>
+<td align="center">30.8978732</td>
+</tr>
+<tr>
+<td align="center">浙菜</td>
+<td align="center">浦东新区</td>
+<td align="center">335</td>
+<td align="center">6.9</td>
+<td align="center">7.2</td>
+<td align="center">7.1</td>
+<td align="center">78</td>
+<td align="center">121.9197896</td>
+<td align="center">30.9052402</td>
+</tr>
+<tr>
+<td align="center">啡厅</td>
+<td align="center">浦东新区</td>
+<td align="center">13</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">0</td>
+<td align="center">121.9178506</td>
+<td align="center">30.8859674</td>
+</tr>
+<tr>
+<td align="center">本菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">121.9176016</td>
+<td align="center">30.8874357</td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">7.4</td>
+<td align="center">7.2</td>
+<td align="center">7.4</td>
+<td align="center">0</td>
+<td align="center">121.9170283</td>
+<td align="center">30.8835415</td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">43</td>
+<td align="center">7.3</td>
+<td align="center">7.3</td>
+<td align="center">7.4</td>
+<td align="center">95</td>
+<td align="center">121.9166172</td>
+<td align="center">30.8873216</td>
+</tr>
+<tr>
+<td align="center">粤菜</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">121.9166053</td>
+<td align="center">30.8863462</td>
+</tr>
+<tr>
+<td align="center">海鲜</td>
+<td align="center">浦东新区</td>
+<td align="center">9</td>
+<td align="center">7.4</td>
+<td align="center">7.6</td>
+<td align="center">7.6</td>
+<td align="center">0</td>
+<td align="center">121.9165933</td>
+<td align="center">30.8873157</td>
+</tr>
+<tr>
+<td align="center">快餐</td>
+<td align="center">浦东新区</td>
+<td align="center">6</td>
+<td align="center">7.7</td>
+<td align="center">7.4</td>
+<td align="center">7.7</td>
+<td align="center">0</td>
+<td align="center">121.9161286</td>
+<td align="center">30.8865575</td>
+</tr>
+<tr>
+<td align="center">疆菜</td>
+<td align="center">浦东新区</td>
+<td align="center">4</td>
+<td align="center">6.0</td>
+<td align="center">6.0</td>
+<td align="center">6.0</td>
+<td align="center">0</td>
+<td align="center">121.9161286</td>
+<td align="center">30.8865575</td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">19</td>
+<td align="center">7.0</td>
+<td align="center">6.9</td>
+<td align="center">7.0</td>
+<td align="center">52</td>
+<td align="center">121.9158999</td>
+<td align="center">30.8845449</td>
+</tr>
+<tr>
+<td align="center">川菜</td>
+<td align="center">浦东新区</td>
+<td align="center">8</td>
+<td align="center">7.2</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">121.9158867</td>
+<td align="center">30.8872143</td>
+</tr>
+<tr>
+<td align="center">火锅</td>
+<td align="center">浦东新区</td>
+<td align="center">483</td>
+<td align="center">8.4</td>
+<td align="center">8.3</td>
+<td align="center">8.4</td>
+<td align="center">94</td>
+<td align="center">121.9158867</td>
+<td align="center">30.8872143</td>
+</tr>
+<tr>
+<td align="center">助餐</td>
+<td align="center">浦东新区</td>
+<td align="center">60</td>
+<td align="center">7.0</td>
+<td align="center">7.7</td>
+<td align="center">7.6</td>
+<td align="center">282</td>
+<td align="center">121.9158867</td>
+<td align="center">30.8872143</td>
+</tr>
+<tr>
+<td align="center">烧烤</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">121.9158867</td>
+<td align="center">30.8872143</td>
+</tr>
+<tr>
+<td align="center">美食</td>
+<td align="center">浦东新区</td>
+<td align="center">13</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">0</td>
+<td align="center">121.9158867</td>
+<td align="center">30.8872143</td>
+</tr>
+<tr>
+<td align="center">啡厅</td>
+<td align="center">浦东新区</td>
+<td align="center">166</td>
+<td align="center">7.0</td>
+<td align="center">7.6</td>
+<td align="center">6.9</td>
+<td align="center">81</td>
+<td align="center">121.9158867</td>
+<td align="center">30.8872143</td>
+</tr>
+<tr>
+<td align="center">助餐</td>
+<td align="center">浦东新区</td>
+<td align="center">25</td>
+<td align="center">6.6</td>
+<td align="center">7.1</td>
+<td align="center">7.2</td>
+<td align="center">77</td>
+<td align="center">121.9157347</td>
+<td align="center">30.8874923</td>
+</tr>
+<tr>
+<td align="center">龙虾</td>
+<td align="center">浦东新区</td>
+<td align="center">0</td>
+<td align="center">7.3</td>
+<td align="center">7.2</td>
+<td align="center">7.3</td>
+<td align="center">0</td>
+<td align="center">121.9157347</td>
+<td align="center">30.8874923</td>
+</tr>
+<tr>
+<td align="center">北菜</td>
+<td align="center">浦东新区</td>
+<td align="center">3</td>
+<td align="center">7.2</td>
+<td align="center">7.0</td>
+<td align="center">7.2</td>
+<td align="center">0</td>
+<td align="center">121.9156478</td>
+<td align="center">30.8871636</td>
+</tr>
+<tr>
+<td align="center">料理</td>
+<td align="center">浦东新区</td>
+<td align="center">2</td>
+<td align="center">7.0</td>
+<td align="center">7.0</td>
+<td align="center">7.0</td>
+<td align="center">39</td>
+<td align="center">121.9156478</td>
+<td align="center">30.8871636</td>
+</tr>
+<tr>
+<td align="center">西餐</td>
+<td align="center">浦东新区</td>
+<td align="center">5</td>
+<td align="center">7.5</td>
+<td align="center">7.5</td>
+<td align="center">7.7</td>
+<td align="center">0</td>
+<td align="center">121.9156478</td>
+<td align="center">30.8871636</td>
+</tr>
+</tbody></table>
+<p>清洗后的完整数据也导出了两份，一份表格文件（上海餐饮_清洗后.csv），一份 Excel，一共 64029 行。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://cyj-lv.github.io">陈雨洁</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://cyj-lv.github.io/2026/12/23/python-data-cleaning/">https://cyj-lv.github.io/2026/12/23/python-data-cleaning/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://cyj-lv.github.io" target="_blank">劳动教育课程博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">劳动教育</a><a class="post-meta__tags" href="/tags/Python/">Python</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">数据清洗</a></div><div class="post-share"><div class="social-share" data-image="/img/banner.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://unpkg.com/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://unpkg.com/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/21/leye-china-season2/" title="《乐业中国·第二季》观影记录"><img class="cover" src="/img/banner.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">《乐业中国·第二季》观影记录</div></div><div class="info-2"><div class="info-item-1">《乐业中国·第二季》我是晚饭后在宿舍看的，一集四十几分钟，看了两集。 里面拍的人都很普通：高原上跑货运的司机，医院里的护工，海上平台的操作工。没有谁在讲大道理，就是跟着拍他们一天怎么过。 我看的时候一直在注意他们的手。司机上车前绕着车摸一圈轮胎，护工给老人翻身之前先把两只手搓热，操作工扳阀门的时候会先停一下听声音。这些动作做得特别顺，顺到看不出他们在想什么。 后来我想，这大概就是熟练。熟练听着是个好词，其实是同一件事做了几千遍，做到不用想。这个过程一点都不浪漫，就是重复。 片子里有个人说，他刚干这行的时候天天出错，被师傅骂了半年，现在能凭声音听出机器正不正常。这句我记下来了，因为听着像我们学东西的路子——先背，先照着做，做多了才有那种说不清的感觉。 还有一集拍了个年轻人，干了两个月就辞职，说这活儿太枯燥。后面没再拍他。导演大概不想评价，但我确实想了一下：枯燥的活儿和有意思的活儿，差别可能不在活儿本身，在于你能不能在里头找到一点自己说了算的地方。 看完没觉得热血，就是踏实。明天该干嘛干嘛。 </div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/20/miracle-stupid-kid/" title="《奇迹·笨小孩》观影记录"><img class="cover" src="/img/banner.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-20</div><div class="info-item-2">《奇迹·笨小孩》观影记录</div></div><div class="info-2"><div class="info-item-1">《奇迹·笨小孩》是分两次看完的，中间被叫去开了个班会。第二次接着看的时候，正好赶上景浩招人那一段。 他招的都是什么人？一个耳朵被机器震坏的女工，一个刚出来的拳手，一个整天泡网吧的小子，还有一个说话带口音的中年人。正常招工没人要他们，景浩要，因为便宜，也因为没得挑。 我一开始以为片子讲的是景浩怎么拼，看到后面觉得重点其实在这几个人身上。他们不是被谁救下来的，是拿自己的手艺换一份工钱。汪春梅听不清，可她摆零件比谁都齐；拳手一身力气，搬货从早搬到晚也不吭声。 有个镜头我印象挺深：台风过去，厂房塌了半边，几个人蹲在水里捡零件，谁都不说话。那不是在演励志，是真的没别的路。 课上讲过，劳动除了换钱，还让人有个位置。这话以前我觉得空。看到这段才有点明白——一个人长期没活干、没人要，最先没的不是钱，是”我还能干点什么”的那点底气。 结尾太顺了，现实里大概不会这样。但前面那些不顺的部分，我看得挺认真。 </div></div></div></a><a class="pagination-related" href="/2026/12/21/leye-china-season2/" title="《乐业中国·第二季》观影记录"><img class="cover" src="/img/banner.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-21</div><div class="info-item-2">《乐业中国·第二季》观影记录</div></div><div class="info-2"><div class="info-item-1">《乐业中国·第二季》我是晚饭后在宿舍看的，一集四十几分钟，看了两集。 里面拍的人都很普通：高原上跑货运的司机，医院里的护工，海上平台的操作工。没有谁在讲大道理，就是跟着拍他们一天怎么过。 我看的时候一直在注意他们的手。司机上车前绕着车摸一圈轮胎，护工给老人翻身之前先把两只手搓热，操作工扳阀门的时候会先停一下听声音。这些动作做得特别顺，顺到看不出他们在想什么。 后来我想，这大概就是熟练。熟练听着是个好词，其实是同一件事做了几千遍，做到不用想。这个过程一点都不浪漫，就是重复。 片子里有个人说，他刚干这行的时候天天出错，被师傅骂了半年，现在能凭声音听出机器正不正常。这句我记下来了，因为听着像我们学东西的路子——先背，先照着做，做多了才有那种说不清的感觉。 还有一集拍了个年轻人，干了两个月就辞职，说这活儿太枯燥。后面没再拍他。导演大概不想评价，但我确实想了一下：枯燥的活儿和有意思的活儿，差别可能不在活儿本身，在于你能不能在里头找到一点自己说了算的地方。 看完没觉得热血，就是踏实。明天该干嘛干嘛。 </div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">陈雨洁</div><div class="author-info-description">劳动教育课程学习与观影纪实</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">6</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/cyj-lv"><i class="fab fa-github"></i><span>我的 GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">两篇观影加一次数据清洗，都是这学期课上的事。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%B8%85%E6%B4%97%E5%AF%B9%E8%B1%A1"><span class="toc-number">1.</span> <span class="toc-text">一、清洗对象</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%B8%85%E6%B4%97%E6%AD%A5%E9%AA%A4%E4%B8%8E%E7%BB%93%E6%9E%9C"><span class="toc-number">2.</span> <span class="toc-text">二、清洗步骤与结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%89%8B%E5%B7%A5%E5%A4%84%E7%90%86%E5%92%8C%E7%94%A8%E5%B7%A5%E5%85%B7%E5%A4%84%E7%90%86%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-number">3.</span> <span class="toc-text">三、手工处理和用工具处理的区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E4%B8%AA%E4%BA%BA%E6%80%9D%E8%80%83"><span class="toc-number">4.</span> <span class="toc-text">四、个人思考</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E6%B8%85%E6%B4%97%E5%89%8D%E5%90%8E%E6%95%B0%E6%8D%AE%E6%A0%B7%E4%BE%8B%EF%BC%88%E5%90%84%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">5.</span> <span class="toc-text">五、清洗前后数据样例（各前 50 行）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E6%B4%97%E5%89%8D%EF%BC%88%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">5.1.</span> <span class="toc-text">清洗前（原始数据前 50 行）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E6%B4%97%E5%90%8E%EF%BC%88%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">5.2.</span> <span class="toc-text">清洗后（前 50 行）</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/23/python-data-cleaning/" title="Python 数据清洗实践记录"><img src="/img/banner.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Python 数据清洗实践记录"/></a><div class="content"><a class="title" href="/2026/12/23/python-data-cleaning/" title="Python 数据清洗实践记录">Python 数据清洗实践记录</a><time datetime="2026-12-23T13:00:00.000Z" title="发表于 2026-12-23 21:00:00">2026-12-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/21/leye-china-season2/" title="《乐业中国·第二季》观影记录"><img src="/img/banner.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《乐业中国·第二季》观影记录"/></a><div class="content"><a class="title" href="/2026/12/21/leye-china-season2/" title="《乐业中国·第二季》观影记录">《乐业中国·第二季》观影记录</a><time datetime="2026-12-21T12:10:00.000Z" title="发表于 2026-12-21 20:10:00">2026-12-21</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/20/miracle-stupid-kid/" title="《奇迹·笨小孩》观影记录"><img src="/img/banner.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《奇迹·笨小孩》观影记录"/></a><div class="content"><a class="title" href="/2026/12/20/miracle-stupid-kid/" title="《奇迹·笨小孩》观影记录">《奇迹·笨小孩》观影记录</a><time datetime="2026-12-20T11:30:00.000Z" title="发表于 2026-12-20 19:30:00">2026-12-20</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 陈雨洁</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
